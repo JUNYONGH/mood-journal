@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>姣忔棩蹇冩儏鎵撳崱</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #fdf6f0;
+    --card: #ffffff;
+    --text: #5c4d4d;
+    --text-light: #9b8b8b;
+    --shadow: 0 4px 20px rgba(180, 160, 150, 0.15);
+    --shadow-hover: 0 8px 30px rgba(180, 160, 150, 0.25);
+    --radius: 20px;
+    --radius-sm: 14px;
+    --happy: #ffd4a8;
+    --calm: #b8e4d0;
+    --meh: #d5cce8;
+    --sad: #a8c8e8;
+    --tired: #e8d5c8;
+    --happy-border: #f0b070;
+    --calm-border: #7cc4a0;
+    --meh-border: #a898c8;
+    --sad-border: #7098c0;
+    --tired-border: #c8a080;
+  }
+
+  body {
+    font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(135deg, #fdf6f0 0%, #f0e6f6 30%, #e6f0f8 60%, #fdf6f0 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Floating decorative elements */
+  .deco {
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    animation: float 6s ease-in-out infinite;
+    font-size: 2rem;
+    opacity: 0.35;
+  }
+  .deco:nth-child(1) { top: 8%; left: 6%; animation-delay: 0s; font-size: 2.4rem; }
+  .deco:nth-child(2) { top: 15%; right: 8%; animation-delay: -2s; font-size: 1.8rem; }
+  .deco:nth-child(3) { bottom: 18%; left: 10%; animation-delay: -4s; font-size: 2.2rem; }
+  .deco:nth-child(4) { bottom: 10%; right: 5%; animation-delay: -1s; font-size: 2.6rem; }
+  .deco:nth-child(5) { top: 45%; left: 3%; animation-delay: -3s; font-size: 1.6rem; }
+  .deco:nth-child(6) { top: 50%; right: 4%; animation-delay: -5s; font-size: 2rem; }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-18px) rotate(6deg); }
+    66% { transform: translateY(-8px) rotate(-4deg); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .header .icon-row {
+    font-size: 2.8rem;
+    margin-bottom: 6px;
+    animation: bounce-in 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+  }
+  @keyframes bounce-in {
+    0% { transform: scale(0); opacity: 0; }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .header h1 {
+    font-size: 1.6rem;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.04em;
+  }
+  .header .date-label {
+    font-size: 0.88rem;
+    color: var(--text-light);
+    margin-top: 2px;
+  }
+
+  /* Main card */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    transition: box-shadow 0.3s;
+  }
+  .card:hover { box-shadow: var(--shadow-hover); }
+
+  .card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 18px;
+    text-align: center;
+  }
+
+  /* Mood buttons */
+  .mood-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+  .mood-btn {
+    border: 2px solid transparent;
+    background: #faf7f5;
+    border-radius: var(--radius-sm);
+    padding: 14px 8px 10px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    outline: none;
+    position: relative;
+  }
+  .mood-btn .emoji {
+    font-size: 2rem;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .mood-btn .label {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-light);
+    transition: color 0.2s;
+  }
+
+  .mood-btn:hover .emoji { transform: scale(1.2); }
+  .mood-btn:hover { background: #f5f0ed; }
+
+  .mood-btn[data-mood="happy"]:hover, .mood-btn[data-mood="happy"].selected { background: var(--happy); border-color: var(--happy-border); }
+  .mood-btn[data-mood="calm"]:hover, .mood-btn[data-mood="calm"].selected { background: var(--calm); border-color: var(--calm-border); }
+  .mood-btn[data-mood="meh"]:hover, .mood-btn[data-mood="meh"].selected { background: var(--meh); border-color: var(--meh-border); }
+  .mood-btn[data-mood="sad"]:hover, .mood-btn[data-mood="sad"].selected { background: var(--sad); border-color: var(--sad-border); }
+  .mood-btn[data-mood="tired"]:hover, .mood-btn[data-mood="tired"].selected { background: var(--tired); border-color: var(--tired-border); }
+
+  .mood-btn.selected .label { color: var(--text); font-weight: 600; }
+  .mood-btn.selected { box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+
+  /* Check-in note */
+  .note-input {
+    width: 100%;
+    border: 2px solid #eee8e4;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    color: var(--text);
+    background: #faf7f5;
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    margin-top: 16px;
+  }
+  .note-input:focus { border-color: #e0c8b0; box-shadow: 0 0 0 4px rgba(224, 200, 176, 0.15); }
+  .note-input::placeholder { color: #ccc0b8; }
+
+  /* Save button */
+  .save-btn {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 13px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, #e8b8a0, #d4a088);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.05em;
+  }
+  .save-btn:hover:not(:disabled) { background: linear-gradient(135deg, #e0a888, #c88870); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200, 150, 120, 0.35); }
+  .save-btn:active:not(:disabled) { transform: scale(0.97); }
+  .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Success pop */
+  .success-pop {
+    text-align: center;
+    font-size: 0.9rem;
+    color: #8cb888;
+    font-weight: 500;
+    margin-top: 12px;
+    animation: fade-slide-up 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    display: none;
+  }
+  .success-pop.show { display: block; }
+  @keyframes fade-slide-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Calendar card */
+  .calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .calendar-header .month-label {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .calendar-header .nav-btn {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: #f5f0ed;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--text);
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .calendar-header .nav-btn:hover { background: #ebe4de; }
+
+  .weekday-row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-light);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    color: #b0a0a0;
+    position: relative;
+    cursor: default;
+    transition: background 0.15s;
+  }
+  .day-cell.has-mood { color: var(--text); font-weight: 500; cursor: pointer; }
+  .day-cell.has-mood:hover { background: #f5f0ed; }
+  .day-cell.today { font-weight: 700; color: #c88060; }
+  .day-cell .mood-dot {
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.55rem;
+    line-height: 1;
+  }
+
+  /* Stats card */
+  .stats-row {
+    display: flex;
+    gap: 10px;
+  }
+  .stat-item {
+    flex: 1;
+    text-align: center;
+    background: #faf7f5;
+    border-radius: var(--radius-sm);
+    padding: 14px 8px;
+  }
+  .stat-item .stat-emoji { font-size: 1.4rem; }
+  .stat-item .stat-num { font-size: 1.2rem; font-weight: 700; color: var(--text); margin: 2px 0 -2px; }
+  .stat-item .stat-label { font-size: 0.7rem; color: var(--text-light); margin-top: 4px; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    padding: 12px 24px;
+    border-radius: 50px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+    z-index: 100;
+    pointer-events: none;
+    animation: toast-in 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    display: none;
+  }
+  .toast.show { display: block; }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+    to { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  /* Confetti-like celebration */
+  .celebrate {
+    animation: celebrate-bounce 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+  }
+  @keyframes celebrate-bounce {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.08); }
+    60% { transform: scale(0.96); }
+    100% { transform: scale(1); }
+  }
+
+  /* Mobile tweaks */
+  @media (max-width: 400px) {
+    .mood-grid { gap: 6px; }
+    .mood-btn { padding: 10px 4px 8px; }
+    .mood-btn .emoji { font-size: 1.6rem; }
+    .mood-btn .label { font-size: 0.7rem; }
+    .card { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating decorations -->
+<div class="deco">馃尭</div>
+<div class="deco">猸?/div>
+<div class="deco">馃尶</div>
+<div class="deco">鈽侊笍</div>
+<div class="deco">馃</div>
+<div class="deco">馃挮</div>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="icon-row">馃寛</div>
+    <h1>姣忔棩蹇冩儏鎵撳崱</h1>
+    <div class="date-label" id="headerDate"></div>
+  </div>
+
+  <!-- Check-in card -->
+  <div class="card" id="checkinCard">
+    <h2>馃挱 浠婂ぉ鎰熻鎬庝箞鏍凤紵</h2>
+    <div class="mood-grid" id="moodGrid">
+      <button class="mood-btn" data-mood="happy" data-label="寮€蹇?>
+        <span class="emoji">馃槉</span><span class="label">寮€蹇?/span>
+      </button>
+      <button class="mood-btn" data-mood="calm" data-label="骞抽潤">
+        <span class="emoji">馃槍</span><span class="label">骞抽潤</span>
+      </button>
+      <button class="mood-btn" data-mood="meh" data-label="涓€鑸?>
+        <span class="emoji">馃槓</span><span class="label">涓€鑸?/span>
+      </button>
+      <button class="mood-btn" data-mood="sad" data-label="闅捐繃">
+        <span class="emoji">馃槩</span><span class="label">闅捐繃</span>
+      </button>
+      <button class="mood-btn" data-mood="tired" data-label="鐤叉儷">
+        <span class="emoji">馃槾</span><span class="label">鐤叉儷</span>
+      </button>
+    </div>
+    <textarea class="note-input" id="noteInput" placeholder="鍐欑偣浠€涔堝惂鈥︼紙閫夊～锛? rows="2" maxlength="120"></textarea>
+    <button class="save-btn" id="saveBtn">鉁?璁板綍浠婃棩蹇冩儏</button>
+    <div class="success-pop" id="successPop">馃帀 鎵撳崱鎴愬姛锛佷粖澶╀篃寰堟鍛綖</div>
+  </div>
+
+  <!-- Calendar card -->
+  <div class="card">
+    <div class="calendar-header">
+      <button class="nav-btn" id="prevMonth">鈼€</button>
+      <span class="month-label" id="monthLabel"></span>
+      <button class="nav-btn" id="nextMonth">鈻?/button>
+    </div>
+    <div class="weekday-row">
+      <span>鏃?/span><span>涓€</span><span>浜?/span><span>涓?/span><span>鍥?/span><span>浜?/span><span>鍏?/span>
+    </div>
+    <div class="days-grid" id="daysGrid"></div>
+  </div>
+
+  <!-- Stats card -->
+  <div class="card">
+    <h2>馃搳 鏈湀缁熻</h2>
+    <div class="stats-row" id="statsRow">
+      <div class="stat-item"><div class="stat-emoji">馃搮</div><div class="stat-num" id="statDays">0</div><div class="stat-label">鎵撳崱澶╂暟</div></div>
+      <div class="stat-item"><div class="stat-emoji">馃敟</div><div class="stat-num" id="statStreak">0</div><div class="stat-label">杩炵画鎵撳崱</div></div>
+      <div class="stat-item"><div class="stat-emoji">馃挅</div><div class="stat-num" id="statTop">-</div><div class="stat-label">鏈€澶氬績鎯?/div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'mood_journal_data';
+
+  const moodMeta = {
+    happy:  { emoji: '馃槉', label: '寮€蹇?, color: 'var(--happy)', border: 'var(--happy-border)' },
+    calm:   { emoji: '馃槍', label: '骞抽潤', color: 'var(--calm)', border: 'var(--calm-border)' },
+    meh:    { emoji: '馃槓', label: '涓€鑸?, color: 'var(--meh)', border: 'var(--meh-border)' },
+    sad:    { emoji: '馃槩', label: '闅捐繃', color: 'var(--sad)', border: 'var(--sad-border)' },
+    tired:  { emoji: '馃槾', label: '鐤叉儷', color: 'var(--tired)', border: 'var(--tired-border)' },
+  };
+
+  // State
+  let data = {};          // { 'YYYY-MM-DD': { mood, note, ts } }
+  let selectedMood = null;
+  let calendarYear, calendarMonth;
+
+  // DOM refs
+  const $headerDate = document.getElementById('headerDate');
+  const $moodGrid = document.getElementById('moodGrid');
+  const $noteInput = document.getElementById('noteInput');
+  const $saveBtn = document.getElementById('saveBtn');
+  const $successPop = document.getElementById('successPop');
+  const $monthLabel = document.getElementById('monthLabel');
+  const $daysGrid = document.getElementById('daysGrid');
+  const $prevMonth = document.getElementById('prevMonth');
+  const $nextMonth = document.getElementById('nextMonth');
+  const $statDays = document.getElementById('statDays');
+  const $statStreak = document.getElementById('statStreak');
+  const $statTop = document.getElementById('statTop');
+  const $toast = document.getElementById('toast');
+  const $checkinCard = document.getElementById('checkinCard');
+
+  // Helpers
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function fmtDate(key) {
+    const [y,m,d] = key.split('-').map(Number);
+    return `${y}骞?{m}鏈?{d}鏃;
+  }
+
+  function loadData() {
+    try {
+      data = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+    } catch(e) { data = {}; }
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function showToast(msg) {
+    $toast.textContent = msg;
+    $toast.classList.add('show');
+    clearTimeout($toast._timeout);
+    $toast._timeout = setTimeout(() => $toast.classList.remove('show'), 2000);
+  }
+
+  // Mood selection
+  function setSelectedMood(mood) {
+    selectedMood = mood;
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('selected', b.dataset.mood === mood));
+  }
+
+  $moodGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mood-btn');
+    if (!btn) return;
+    setSelectedMood(btn.dataset.mood === selectedMood ? null : btn.dataset.mood);
+  });
+
+  // Check today's entry
+  function loadTodayEntry() {
+    const key = todayKey();
+    const entry = data[key];
+    if (entry) {
+      setSelectedMood(entry.mood);
+      $noteInput.value = entry.note || '';
+      $saveBtn.textContent = '鉁忥笍 鏇存柊浠婃棩蹇冩儏';
+    } else {
+      setSelectedMood(null);
+      $noteInput.value = '';
+      $saveBtn.textContent = '鉁?璁板綍浠婃棩蹇冩儏';
+    }
+  }
+
+  // Save
+  $saveBtn.addEventListener('click', () => {
+    if (!selectedMood) {
+      showToast('璇峰厛閫夋嫨涓€涓績鎯呭摝锝?);
+      return;
+    }
+    const key = todayKey();
+    data[key] = {
+      mood: selectedMood,
+      note: $noteInput.value.trim(),
+      ts: Date.now()
+    };
+    saveData();
+    $successPop.classList.remove('show');
+    void $successPop.offsetWidth;
+    $successPop.classList.add('show');
+    $checkinCard.classList.add('celebrate');
+    setTimeout(() => $checkinCard.classList.remove('celebrate'), 600);
+    renderAll();
+    setTimeout(() => $successPop.classList.remove('show'), 2500);
+  });
+
+  // Calendar
+  function buildCalendar() {
+    const year = calendarYear;
+    const month = calendarMonth;
+    $monthLabel.textContent = `${year}骞?${month + 1}鏈坄;
+
+    const firstDay = new Date(year, month, 1).getDay(); // 0=Sun
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const today = new Date();
+    const todayStr = todayKey();
+
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += '<div class="day-cell"></div>';
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      const entry = data[key];
+      const isToday = key === todayStr;
+      let cls = 'day-cell';
+      if (isToday) cls += ' today';
+      if (entry) cls += ' has-mood';
+
+      html += `<div class="${cls}" data-key="${key}">${d}`;
+      if (entry) html += `<span class="mood-dot">${moodMeta[entry.mood].emoji}</span>`;
+      html += '</div>';
+    }
+
+    $daysGrid.innerHTML = html;
+  }
+
+  $daysGrid.addEventListener('click', (e) => {
+    const cell = e.target.closest('.day-cell.has-mood');
+    if (!cell) return;
+    const key = cell.dataset.key;
+    const entry = data[key];
+    if (!entry) return;
+    const meta = moodMeta[entry.mood];
+    const note = entry.note ? `\n馃摑 ${entry.note}` : '';
+    showToast(`${meta.emoji} ${fmtDate(key)} 鈥?${meta.label}${note}`);
+  });
+
+  $prevMonth.addEventListener('click', () => {
+    if (calendarMonth === 0) { calendarYear--; calendarMonth = 11; }
+    else calendarMonth--;
+    buildCalendar();
+  });
+
+  $nextMonth.addEventListener('click', () => {
+    if (calendarMonth === 11) { calendarYear++; calendarMonth = 0; }
+    else calendarMonth++;
+    buildCalendar();
+  });
+
+  // Stats
+  function renderStats() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    const prefix = `${y}-${String(m+1).padStart(2,'0')}-`;
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+    let checkinDays = 0;
+    const moodCount = {};
+    for (let d = 1; d <= daysInMonth; d++) {
+      const key = prefix + String(d).padStart(2, '0');
+      if (data[key]) {
+        checkinDays++;
+        const mood = data[key].mood;
+        moodCount[mood] = (moodCount[mood] || 0) + 1;
+      }
+    }
+
+    // Streak
+    let streak = 0;
+    const cursor = new Date();
+    while (true) {
+      const key = `${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,'0')}-${String(cursor.getDate()).padStart(2,'0')}`;
+      if (data[key]) { streak++; cursor.setDate(cursor.getDate() - 1); }
+      else break;
+    }
+
+    // Top mood
+    let topMood = '-';
+    let topCount = 0;
+    for (const [mood, count] of Object.entries(moodCount)) {
+      if (count > topCount) { topCount = count; topMood = moodMeta[mood].emoji + ' ' + moodMeta[mood].label; }
+    }
+
+    $statDays.textContent = checkinDays;
+    $statStreak.textContent = streak;
+    $statTop.textContent = topMood;
+  }
+
+  // Render all
+  function renderAll() {
+    $headerDate.textContent = fmtDate(todayKey()) + ' ' + '鏄熸湡' + ['鏃?,'涓€','浜?,'涓?,'鍥?,'浜?,'鍏?][new Date().getDay()];
+    loadTodayEntry();
+    buildCalendar();
+    renderStats();
+  }
+
+  // Init
+  function init() {
+    loadData();
+    const now = new Date();
+    calendarYear = now.getFullYear();
+    calendarMonth = now.getMonth();
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
